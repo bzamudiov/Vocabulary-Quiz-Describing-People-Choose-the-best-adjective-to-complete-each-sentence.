@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vocabulary Quiz: Describing People</title>
+  <style>
+    :root{
+      --blue:#0b4da2; --light:#eaf4ff; --mid:#7bb7f0; --dark:#062d63; --green:#0f8b4c; --red:#c62828;
+    }
+    body{font-family:Arial, Helvetica, sans-serif; margin:0; background:linear-gradient(135deg,#eaf4ff,#ffffff); color:#172033;}
+    header{background:linear-gradient(90deg,var(--dark),var(--blue)); color:white; padding:28px 18px; text-align:center;}
+    header h1{margin:0; font-size:2rem;} header p{margin:8px 0 0;}
+    main{max-width:980px; margin:24px auto; padding:0 16px 40px;}
+    .card{background:white; border:2px solid #cde5ff; border-radius:18px; padding:20px; margin-bottom:18px; box-shadow:0 6px 18px rgba(0,0,0,.08)}
+    .student-box{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+    input[type=text]{padding:12px; border:1px solid #9bc8f7; border-radius:10px; font-size:1rem;}
+    .question{border-left:6px solid var(--blue); background:#f7fbff; padding:16px; border-radius:12px; margin:14px 0;}
+    .question h3{margin:0 0 10px; color:var(--dark); font-size:1.02rem;}
+    label{display:block; padding:9px 10px; margin:7px 0; border:1px solid #d8eafa; border-radius:10px; cursor:pointer; background:white;}
+    label:hover{background:#eef7ff;}
+    button{background:var(--blue); color:white; border:0; padding:13px 18px; border-radius:12px; font-size:1rem; cursor:pointer; margin:6px 6px 6px 0; font-weight:bold;}
+    button:hover{background:var(--dark)}
+    .secondary{background:#2d6f9f}.danger{background:#8b1e1e}.success{background:var(--green)}
+    #result{font-size:1.15rem; font-weight:bold; padding:16px; border-radius:12px; display:none;}
+    .correct{color:var(--green); font-weight:bold}.incorrect{color:var(--red); font-weight:bold}
+    .feedback{margin-top:8px; font-size:.95rem; display:none;}
+    .teacher-note{font-size:.95rem; line-height:1.5; background:#fff9e6; border-left:6px solid #f2b705;}
+    @media(max-width:700px){.student-box{grid-template-columns:1fr;} header h1{font-size:1.6rem;}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Vocabulary Quiz: Describing People</h1>
+  <p>Choose the best adjective to complete each sentence.</p>
+</header>
+<main>
+  <section class="card teacher-note">
+    <strong>Teacher note:</strong> This HTML works offline and can be shared with students. When students finish, they can copy their result, download a CSV, or send it to you by email/WhatsApp. To see all results automatically in one place, upload this quiz to a platform with a database or use Google Forms/Microsoft Forms.
+  </section>
+
+  <section class="card">
+    <div class="student-box">
+      <input id="studentName" type="text" placeholder="Student name" />
+      <input id="groupName" type="text" placeholder="Group / Class" />
+    </div>
+  </section>
+
+  <form id="quizForm" class="card"></form>
+
+  <section class="card">
+    <button onclick="checkAnswers()" type="button">Check my score</button>
+    <button class="secondary" onclick="copyResult()" type="button">Copy result</button>
+    <button class="success" onclick="downloadCSV()" type="button">Download result CSV</button>
+    <button class="secondary" onclick="sendByEmail()" type="button">Send by email</button>
+    <button class="danger" onclick="resetQuiz()" type="button">Reset</button>
+    <div id="result"></div>
+  </section>
+</main>
+
+<script>
+const teacherEmail = "YOUR_EMAIL_HERE@example.com"; // Change this to your email address.
+const questions = [
+  {q:"My co-workers were really ______ when I started my new job. I was so grateful for their help.", options:["supportive","incompetent","outraged"], answer:"supportive"},
+  {q:"He never shuts up about himself. He is ______ and arrogant.", options:["smug","undounted","supportive"], answer:"smug"},
+  {q:"She is such a ______ character and great company. She cheers me up.", options:["bubbly","indifferent","distraught"], answer:"bubbly"},
+  {q:"He is so ______; he always makes me feel silly and self-conscious.", options:["condescending","encouraging","energetic"], answer:"condescending"},
+  {q:"Rose was ______ about his comments on her work. She found him unnecessarily rude.", options:["indignant","bubbly","supportive"], answer:"indignant"},
+  {q:"I was really ______ when Sarah said that. She is forever hurting my feelings.", options:["offended","conceited","energetic"], answer:"offended"},
+  {q:"The new assistant made many mistakes and seemed completely ______ in the office.", options:["incompetent","encouraging","bubbly"], answer:"incompetent"},
+  {q:"Even after failing twice, Marco remained ______ and continued working toward his goal.", options:["undaunted","patronizing","anxious"], answer:"undaunted"},
+  {q:"Our coach was very ______; she always told us we could improve if we kept practicing.", options:["encouraging","snobbish","indifferent"], answer:"encouraging"},
+  {q:"She has a very ______ personality; she talks to everyone and brings energy to the room.", options:["energetic","distraught","smug"], answer:"energetic"},
+  {q:"He was ______ when he heard that his classmates had laughed at his presentation.", options:["distraught","supportive","conceited"], answer:"distraught"},
+  {q:"I feel ______ before important exams, even when I have studied a lot.", options:["anxious","snobbish","bubbly"], answer:"anxious"},
+  {q:"The manager sounded ______ when she explained the simple task, as if we were children.", options:["patronizing","encouraging","indifferent"], answer:"patronizing"},
+  {q:"Some people think he is ______ because he only wants to talk to rich or important people.", options:["snobbish","supportive","distraught"], answer:"snobbish"},
+  {q:"Laura is very ______; she believes she is better and more talented than everyone else.", options:["conceited","anxious","undaunted"], answer:"conceited"},
+  {q:"The students were ______ after the unfair decision and demanded an explanation.", options:["outraged","bubbly","smug"], answer:"outraged"},
+  {q:"He seemed ______ to the problem and did not care about anyone's feelings.", options:["indifferent","encouraging","energetic"], answer:"indifferent"},
+  {q:"My friend was ______ when I wanted to quit; she reminded me of my strengths.", options:["supportive","condescending","snobbish"], answer:"supportive"},
+  {q:"The presenter looked ______ after the audience criticized his work harshly.", options:["distraught","smug","energetic"], answer:"distraught"},
+  {q:"Instead of giving up, the team stayed ______ and found a creative solution.", options:["undaunted","offended","incompetent"], answer:"undaunted"}
+];
+
+function buildQuiz(){
+  const form = document.getElementById('quizForm');
+  form.innerHTML = '';
+  questions.forEach((item, index)=>{
+    const div = document.createElement('div');
+    div.className='question';
+    div.innerHTML = `<h3>${index+1}. ${item.q}</h3>` + item.options.map(opt =>
+      `<label><input type="radio" name="q${index}" value="${opt}"> ${opt}</label>`
+    ).join('') + `<div class="feedback" id="fb${index}"></div>`;
+    form.appendChild(div);
+  });
+}
+
+function checkAnswers(){
+  let score = 0;
+  questions.forEach((item, index)=>{
+    const selected = document.querySelector(`input[name=q${index}]:checked`);
+    const fb = document.getElementById(`fb${index}`);
+    fb.style.display='block';
+    if(selected && selected.value === item.answer){
+      score++;
+      fb.innerHTML = `<span class="correct">Correct!</span>`;
+    } else {
+      fb.innerHTML = `<span class="incorrect">Incorrect.</span> Correct answer: <strong>${item.answer}</strong>`;
+    }
+  });
+  const name = document.getElementById('studentName').value || 'No name';
+  const group = document.getElementById('groupName').value || 'No group';
+  const percent = Math.round((score/questions.length)*100);
+  const result = document.getElementById('result');
+  result.style.display='block';
+  result.style.background = percent >= 70 ? '#e8f8ef' : '#ffecec';
+  result.innerHTML = `Student: ${name}<br>Group: ${group}<br>Score: ${score}/${questions.length} (${percent}%)`;
+  localStorage.setItem('lastVocabularyQuizResult', JSON.stringify({name, group, score, total:questions.length, percent, date:new Date().toLocaleString()}));
+}
+
+function getResultText(){
+  const saved = localStorage.getItem('lastVocabularyQuizResult');
+  if(!saved){ return 'No result yet. Please check your score first.'; }
+  const r = JSON.parse(saved);
+  return `Vocabulary Quiz Result\nStudent: ${r.name}\nGroup: ${r.group}\nScore: ${r.score}/${r.total} (${r.percent}%)\nDate: ${r.date}`;
+}
+
+function copyResult(){
+  navigator.clipboard.writeText(getResultText()).then(()=>alert('Result copied!'));
+}
+
+function downloadCSV(){
+  const saved = localStorage.getItem('lastVocabularyQuizResult');
+  if(!saved){ alert('Please check your score first.'); return; }
+  const r = JSON.parse(saved);
+  const rows = [['Student','Group','Score','Total','Percent','Date'], [r.name,r.group,r.score,r.total,r.percent,r.date]];
+  const csv = rows.map(row => row.map(x => `"${String(x).replaceAll('"','""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `vocabulary_quiz_result_${r.name.replaceAll(' ','_')}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function sendByEmail(){
+  const subject = encodeURIComponent('Vocabulary Quiz Result');
+  const body = encodeURIComponent(getResultText());
+  window.location.href = `mailto:${teacherEmail}?subject=${subject}&body=${body}`;
+}
+
+function resetQuiz(){
+  document.getElementById('quizForm').reset();
+  document.getElementById('result').style.display='none';
+  document.querySelectorAll('.feedback').forEach(f=>f.style.display='none');
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
